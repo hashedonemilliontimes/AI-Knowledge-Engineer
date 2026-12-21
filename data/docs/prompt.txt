@@ -1,0 +1,100 @@
+In this rag project we have successfully parsed the PDF into a markdown file. Now we need to identify a chunking strategy. It appears that we lost the page numbers in the pdf parsing. That is ok.
+We will need to have metadata for:
+ruleset (no_gi / gi), division (adults_masters_execs, teens, kids, etc.), and maybe block_type (prose, table_row, toc) maybe something else useful.
+
+Let's keep this simple.
+
+For the metadata I think all the enumerations should be for the rulesets:
+no_gi, gi
+And then for division it should be:
+I think for no_gi it is pretty much split into ["Kids", "Teens", "Adult Men, Women,
+Masters, Directors &
+Executives (Novice,
+Beginner, Intermediate
+& Experts)"] And then for the gi ruleset it should be ["Kids", "Teens" , "White Belts", "Blue Belts", "Purple Belts", "Brown & Black Belts"]
+
+So given that structure and given that we have this table of contents: 
+{
+## TABLE OF CONTENTS
+
+- – NO GI RULES (Point descriptions, Legal vs. Illegal techniques, match time limits, penalty processes and determining ties for all competitor divisions) PG. –5
+- NO GI ADULT, MASTERS, DIRECTORS &amp; EXECUTIVES (Legal vs. Illegal techniques) PG. – 24
+- – NO GI TEENS (Legal vs. Illegal techniques) PG. – 31
+- – NO GI KIDS (Legal vs. Illegal techniques) PG. – 41
+- – GI RULES (Point descriptions, Legal vs. Illegal techniques, match time limits, penalty processes and determining ties for all competitor divisions) PG. – 54
+- GI ADULT, MASTERS, DIRECTORS &amp; EXECUTIVES (Legal vs. Illegal techniques) PG. – 78
+- GI TEENS (Legal vs. Illegal techniques) PG. – 89
+- GI KIDS (Legal vs. Illegal techniques) PG. – 101
+}
+
+We are going to end up setting up a database, Our table layout will probably be something like doc_chunk_id (some sequiontial int), doc_chunk_tx (the actual text), doc_vector_mtda (the metadata in json), and maybe a create_ts and update_ts timestamps
+
+Without using page numbers, lets use the heading like the page 5 NO GI RULES will start here:
+{
+## NO GI RULES
+}
+Next one (page 24) is 
+{
+## ADULT MEN. WOMEN. MASTERS. DIRECTORS &amp; EXECUTIVES
+}
+Next one is {
+## TEENS NO GI
+}
+Next one is under 
+{
+## KIDS NO GI
+}
+Next one is under 
+{
+## GI RULES
+}
+Next one (GI ADULT, MASTERS, DIRECTORS &amp; EXECUTIVES) is under this which is the same as No Gi so maybe we would have to keep track of the sequence 
+{
+## ADULT MEN. WOMEN. MASTERS. DIRECTORS &amp; EXECUTIVES
+}
+Then we have 
+{
+## TEENS GI
+}
+Then finally:
+{
+## KIDS GI
+}
+
+One problem to account for is that all the other subheadings have the same format in the mardown: 
+{
+## NO GI RULES
+
+The NAGA No Gi Rules were created by Kipp Kollar (NAGA President) and his supporting staff members.
+...
+By Submission; By Accumulation of Points: By Referee Decision; By Opponent Disqualification.
+
+## TAPPING OUT CAN TAKE ON MULTIPLE FORMS:
+}
+
+Another super important consideration is the large tables which we are dealing with. We do not want to break those up. For example we happen to have this in our PDF:
+{
+| NAGA NORTH AMERICANGRAPPLINGASOCIATION                              | Kids & Teens (Kids Novice Divisions DO NOT ALLOW Submissions   | White Belts   | Blue Belts   | Purple Belts   | Brown & Black Belts   |
+|---------------------------------------------------------------------|----------------------------------------------------------------|---------------|--------------|----------------|-----------------------|
+| Straight Foot Locks (Straight Achilles Leg Lock)                    | Kids NOT Allowed Teens Legal                                   | Legal         | Legal        | Legal          | Legal                 |
+| Straight Knee Bars (Straight Leg Lock)                              | NOT Allowed                                                    | NOT Allowed   | NOT Allowed  | NOT Allowed    | Legal                 |
+| Toe Holds                                                           | NOT Allowed                                                    | NOT Allowed   | NOT Allowed  | NOT Allowed    | Legal                 |
+| Heel Hooks (Any twisting Heel Hook)                                 | NOT Allowed                                                    | NOT Allowed   | NOT Allowed  | NOT Allowed    | NOT Allowed           |
+| Calf Crunches (Calf Compressions or Slicers)                        | NOT Allowed                                                    | NOT Allowed   | NOT Allowed  | NOT Allowed    | Legal                 |
+| Rib/Neck Compressions (Squeezing w/legs on Body or Neck Submission) | NOT Allowed                                                    | NOT Allowed   | Legal        | Legal          | Legal                 |
+| Neck Cranks (Any form of Neck Crank)                                | NOT Allowed                                                    | NOT Allowed   | NOT Allowed  | NOT Allowed    | NOT Allowed           |
+| Triangle Chokes (Pulling down head to Submit)                       | Legal                                                          | Legal         | Legal        | Legal          | Legal                 |
+| Twisters (Any form of Spinal Lock)                                  | NOT Allowed                                                    | NOT Allowed   | NOT Allowed  | NOT Allowed    | NOT Allowed           |
+
+| Electric Chair (Leg / Groin stretch Submissions)                                                                 | NOT Allowed   | Legal       | Legal       | Legal       | Legal       |
+|------------------------------------------------------------------------------------------------------------------|---------------|-------------|-------------|-------------|-------------|
+| No Gi Ezekiel Choke                                                                                              | NOT Allowed   | Legal       | Legal       | Legal       | Legal       |
+}
+... and it goes on for a while. It spans multiple pages in the original PDF and is broken up by new lines in the parsed markdown.
+
+So we will need an automated way to map each sequential table of contents item to it's heading in the PDF which I found manually. We can use a simple stack for that which we check at each heading.
+Then the chunker will have to map the section to the correct metadata part. That could take care of the metadata and we also need a way to perserve logical groups of chunks such as tables. 
+Since we have lots of nice headings, maybe it would be fine to simply use a heading based approach and have no overlap. What are some other considerations? I purpose we simply using headings
+with no overlap.
+
+Please give a couple of different options for chunking strategies to implement and some key considerations.

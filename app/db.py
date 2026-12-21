@@ -1,0 +1,89 @@
+"""Chroma vector store for document chunks.
+
+Mapping of the planned table layout onto Chroma:
+    doc_chunk_id     -> Chroma `id` (str) and metadata["doc_chunk_id"] (int, sortable)
+    doc_chunk_tx     -> Chroma `document` (the text that gets embedded)
+    doc_vector_mtda  -> Chroma `metadata` (flat: str / int / float / bool only)
+    create_ts        -> metadata["create_ts"]  (ISO-8601 UTC, kept across re-runs)
+    update_ts        -> metadata["update_ts"]  (changes only when the chunk text/metadata changes)
+"""
+
+from __future__ import annotations
+
+import os
+from datetime import datetime, timezone
+
+import chromadb
+from chromadb.utils.embedding_functions import OpenAIEmbeddingFunction
+
+from .config import settings
+
+_TS_KEYS = ("create_ts", "update_ts")
+
+
+def get_client() -> chromadb.ClientAPI:
+    if settings.chroma_mode == "http":
+        return chromadb.HttpClient(host=settings.chroma_host, port=settings.chroma_port)
+    return chromadb.PersistentClient(path=settings.chroma_dir)
+
+
+def get_collection(client: chromadb.ClientAPI | None = None):
+    if not settings.openai_api_key:
+        raise RuntimeError("OPENAI_API_KEY is not set (see .env)")
+    # Chroma's OpenAI embedding function reads the key from an env var name,
+    # so the key itself is never stored in the collection config.
+    os.environ.setdefault("OPENAI_API_KEY", settings.openai_api_key)
+    ef = OpenAIEmbeddingFunction(
+        api_key_env_var="OPENAI_API_KEY", model_name=settings.embedding_model
+    )
+    client = client or get_client()
+    return client.get_or_create_collection(
+        name=settings.chroma_collection,
+        embedding_function=ef,
+        configuration={"hnsw": {"space": "cosine"}},
+        metadata={"description": "NAGA rules chunks (heading + table aware)"},
+    )
+
+
+def upsert_records(records: list[dict], source: str) -> dict:
+    """Sync chunk records for one source document into Chroma.
+
+    Unchanged chunks (same content_hash at the same id) are skipped, so re-running
+    /chunk doesn't re-embed the whole document. Chunks that no longer exist are deleted.
+    """
+    col = get_collection()
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    existing = col.get(where={"source": source}, include=["metadatas"])
+    old = dict(zip(existing["ids"], existing["metadatas"]))
+
+    ids, docs, metas = [], [], []
+    unchanged = 0
+    for r in records:
+        cid = str(r["doc_chunk_id"])
+        meta = dict(r["doc_vector_mtda"])
+        prev = old.get(cid)
+        if prev and all(prev.get(k) == v for k, v in meta.items()):
+            unchanged += 1
+            continue
+        meta["create_ts"] = prev.get("create_ts", now) if prev else now
+        meta["update_ts"] = now
+        ids.append(cid)
+        docs.append(r["doc_chunk_tx"])
+        metas.append(meta)
+
+    if ids:
+        col.upsert(ids=ids, documents=docs, metadatas=metas)
+
+    new_ids = {str(r["doc_chunk_id"]) for r in records}
+    stale = [i for i in old if i not in new_ids]
+    if stale:
+        col.delete(ids=stale)
+
+    return {
+        "collection": settings.chroma_collection,
+        "upserted": len(ids),
+        "unchanged": unchanged,
+        "deleted": len(stale),
+        "total_in_collection": col.count(),
+    }

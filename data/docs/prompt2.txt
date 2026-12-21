@@ -1,0 +1,1 @@
+Please create a little chroma database in app/DB. Provide instructions on how to run it in README.md. 
