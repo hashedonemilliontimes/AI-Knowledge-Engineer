@@ -57,12 +57,23 @@ uvicorn app.main:app --reload
 # Vector DB (Chroma) + chunking
 
 The parsed PDF (`data/docs/naga-rules.md`) is chunked by `app/chunk.py` and stored in a
-Chroma collection (`naga_rules`) persisted under `app/DB/`. Embeddings: OpenAI
-`text-embedding-3-small`, cosine distance.
+Chroma collection (`naga_rules`) persisted under `app/DB/`, cosine distance.
+
+- **Embeddings run locally.** They use the open-source
+  [`Alibaba-NLP/gte-modernbert-base`](https://huggingface.co/Alibaba-NLP/gte-modernbert-base)
+  model through sentence-transformers: 768 dimensions, 8,192-token context. Nothing is sent
+  to an API. The model (~600 MB) downloads from Hugging Face on first use and is cached in
+  `~/.cache/huggingface`. A long context matters here: 15 chunks (mostly tables) are over
+  512 tokens, and smaller models like MiniLM or bge-small would silently cut them off.
+- **Generation uses Claude** (`CLAUDE_MODEL`, default `claude-opus-5-5`).
+- If you change `EMBEDDING_MODEL`, also change `CHROMA_COLLECTION` (or delete the old
+  collection). Vectors from different models can't be mixed.
 
 ## Setup
 
-1. Put a real OpenAI key in `.env` (`OPENAI_API_KEY=sk-...`). See `.env.example` for all settings.
+1. Copy `.env.example` to `.env` if you don't have one. Embedding and chunking need no keys.
+   For generation with Claude, sign in once with `ant auth login` (the Anthropic SDK picks the
+   credentials up automatically), or set `ANTHROPIC_API_KEY` in `.env`.
 2. Start Chroma (terminal 1) — data is written to `app/DB/`:
    ```bash
    source .venv/bin/activate

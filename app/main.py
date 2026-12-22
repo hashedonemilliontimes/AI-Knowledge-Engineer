@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from .ingest import ingest
 from .chunk import chunk
+from .db import get_all_records
 
 app = FastAPI(title="RAG Learning Lab")
 
@@ -16,6 +17,15 @@ class UploadRequest(BaseModel):
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/vector-db")
+def get_vector_db() -> dict:
+    """Return every ID, document, metadata field, and embedding in Chroma."""
+    try:
+        return get_all_records()
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"{type(e).__name__}: {e}") from e
 
 
 @app.post("/query")
@@ -42,7 +52,7 @@ def chunk_docs(req: ChunkRequest = ChunkRequest()) -> dict:
         raise HTTPException(status_code=404, detail=str(e))
     except ValueError as e:  # e.g. section anchors not found
         raise HTTPException(status_code=422, detail=str(e))
-    except Exception as e:  # Chroma unreachable, bad OpenAI key, ...
+    except Exception as e:  # Chroma unreachable, embedding model failed to load, ...
         raise HTTPException(status_code=502, detail=f"{type(e).__name__}: {e}")
 
 

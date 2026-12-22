@@ -10,11 +10,11 @@ Mapping of the planned table layout onto Chroma:
 
 from __future__ import annotations
 
-import os
 from datetime import datetime, timezone
+from functools import lru_cache
 
 import chromadb
-from chromadb.utils.embedding_functions import OpenAIEmbeddingFunction
+from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
 
 from .config import settings
 
@@ -27,22 +27,42 @@ def get_client() -> chromadb.ClientAPI:
     return chromadb.PersistentClient(path=settings.chroma_dir)
 
 
-def get_collection(client: chromadb.ClientAPI | None = None):
-    if not settings.openai_api_key:
-        raise RuntimeError("OPENAI_API_KEY is not set (see .env)")
-    # Chroma's OpenAI embedding function reads the key from an env var name,
-    # so the key itself is never stored in the collection config.
-    os.environ.setdefault("OPENAI_API_KEY", settings.openai_api_key)
-    ef = OpenAIEmbeddingFunction(
-        api_key_env_var="OPENAI_API_KEY", model_name=settings.embedding_model
+@lru_cache(maxsize=1)
+def get_embedding_function() -> SentenceTransformerEmbeddingFunction:
+    """Local open-source embedder (downloaded from Hugging Face on first use, then cached).
+
+    Default: Alibaba-NLP/gte-modernbert-base - 768 dims, 8192-token context, so the
+    largest table chunks (~860 tokens) are embedded without truncation.
+    """
+    return SentenceTransformerEmbeddingFunction(
+        model_name=settings.embedding_model,
+        device=settings.embedding_device,
+        normalize_embeddings=True,
+        # The checkpoint ships as float16, which is ~10x slower on CPU; float32 is fast.
+        # (String, not torch.float32: Chroma stores these kwargs as JSON in the collection.)
+        model_kwargs={"dtype": "float32"},
     )
+
+
+def get_collection(client: chromadb.ClientAPI | None = None):
     client = client or get_client()
     return client.get_or_create_collection(
         name=settings.chroma_collection,
-        embedding_function=ef,
+        embedding_function=get_embedding_function(),
         configuration={"hnsw": {"space": "cosine"}},
         metadata={"description": "NAGA rules chunks (heading + table aware)"},
     )
+
+
+def get_all_records() -> dict:
+    """Return all stored Chroma fields, analogous to SELECT * from the collection."""
+    result = get_collection().get(
+        include=["documents", "metadatas", "embeddings"]
+    )
+    # Chroma returns embeddings as a NumPy array; convert it for JSON responses.
+    if result["embeddings"] is not None:
+        result["embeddings"] = result["embeddings"].tolist()
+    return result
 
 
 def upsert_records(records: list[dict], source: str) -> dict:
