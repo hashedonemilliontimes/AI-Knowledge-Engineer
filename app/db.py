@@ -65,6 +65,30 @@ def get_all_records() -> dict:
     return result
 
 
+def get_chunk_by_id(chunk_id: str) -> dict | None:
+    """Fetch one stored chunk's text and metadata by its Chroma ID."""
+    normalized_id = str(chunk_id).strip()
+    if not normalized_id:
+        return None
+
+    collection = get_client().get_collection(name=settings.chroma_collection)
+    result = collection.get(
+        ids=[normalized_id],
+        include=["documents", "metadatas"],
+    )
+    ids = result.get("ids") or []
+    if not ids:
+        return None
+
+    documents = result.get("documents") or []
+    metadatas = result.get("metadatas") or []
+    return {
+        "id": ids[0],
+        "text": documents[0] if documents else "",
+        "metadata": metadatas[0] if metadatas else {},
+    }
+
+
 def get_bm25_corpus() -> list[dict]:
     """Fetch chunk text and metadata for lexical search; embeddings are unnecessary."""
     # Get the collection without attaching the embedding function: BM25 does not
@@ -79,6 +103,33 @@ def get_bm25_corpus() -> list[dict]:
         for doc_id, text, metadata in zip(result["ids"], documents, metadatas)
         if text
     ]
+
+
+def get_submission_rule_chunks() -> list[dict]:
+    """Fetch the GI and No-Gi submission-technique tables for targeted queries."""
+    collection = get_client().get_collection(name=settings.chroma_collection)
+    result = collection.get(
+        where={"block_type": "table"},
+        include=["documents", "metadatas"],
+    )
+    documents = result.get("documents") or []
+    metadatas = result.get("metadatas") or [{} for _ in documents]
+    matches = []
+
+    for chunk_id, text, metadata in zip(result["ids"], documents, metadatas):
+        metadata = metadata or {}
+        section = str(metadata.get("section", "")).upper()
+        text_upper = (text or "").upper()
+        if (
+            section in {"GI RULES", "NO GI RULES"}
+            and "SUBMISSION TECHNIQUES" in text_upper
+            and text
+        ):
+            matches.append({"id": chunk_id, "text": text, "metadata": metadata})
+
+    # Keep No-Gi first by default, useful for queries that don't specify a ruleset.
+    matches.sort(key=lambda chunk: 0 if chunk["metadata"].get("ruleset") == "no_gi" else 1)
+    return matches
 
 
 def upsert_records(records: list[dict], source: str) -> dict:

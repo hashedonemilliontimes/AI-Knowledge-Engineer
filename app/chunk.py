@@ -240,6 +240,8 @@ def build_chunks(md: str) -> list[Chunk]:
             body_since_heading = True
             table_counter += 1
             t = new_chunk("table", b.line_no)
+            # Tables are self-contained; don't copy the preceding Markdown ## heading.
+            t.headings = []
             t.table_id = table_counter
             t.body.append(_compact_table(b.lines))
             chunks.append(t)

@@ -236,7 +236,8 @@ Observation 8.4: Once Knee on Belly points have been achieved, additional Knee o
 
 <!-- image -->
 
-| NAGA NORTH AMERICAN GRAPPLING ASSOCIATION                                                                                      | Kids & Teens (Kids Novice Divisions DO NOT ALLOW Submissions)   | Adult Men, Women, Masters, Directors & Executives (Novice, Beginner, Intermediate & Experts)   |
+## NO GI LEGAL AND ILLEGAL SUBMISSION TECHNIQUES  
+| NO GI LEGAL AND ILLEGAL SUBMISSION TECHNIQUES                                                | Kids & Teens (Kids Novice Divisions DO NOT ALLOW Submissions)   | Adult Men, Women, Masters, Directors & Executives (Novice, Beginner, Intermediate & Experts)   |
 |--------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|------------------------------------------------------------------------------------------------|
 | Straight Foot Locks (Straight Achilles Leg Lock)                                                                               | Kids NOT Allowed                                                | Legal                                                                                          |
 | Straight Foot Locks (Straight Achilles Leg Lock)                                                                               | Teens - Legal                                                   | Legal                                                                                          |
@@ -265,14 +266,12 @@ Observation 8.4: Once Knee on Belly points have been achieved, additional Knee o
 | Slamming (Slamming from Guard or as a means to escape Submission)                                                | NOT Allowed      | NOT Allowed |
 | Squeezing Windpipe (Closed hand pressure on Trachea)                                                             | NOT Allowed      | NOT Allowed |
 | Smothering (Placing hand over mouth & nose)                                                                      | NOT Allowed      | Legal       |
-| Jumping Guard                                                                                                    | Kids NOT Allowed | Legal       |
+| Jumping Guard (jumping off the ground w/both feet to attain a Guard position on his/her opponent)                | Kids NOT Allowed Teens Experts Ok Only when attacking flying submissions. | Legal       |
 
-(The act of physically jumping off the ground w/both feet to attain a Guard position on his/her opponent)
 
-## Teens Experts-Legal
+## 9. No GI Division Age Ranges and Time limits
 
-* Note: Only when attacking flying submissions.
-
+| Division Age Range                                                                                | Time limit |
 | Kids (ages 13 and under) & Teens (ages 14-17) Novice, Beginner, Advanced & Intermediate           | 3 Min   |
 |---------------------------------------------------------------------------------------------------|--------|
 | Kids (ages 13 and under) & Teens (ages 14-17) Expert                                              | 4 Min  |
@@ -953,7 +952,8 @@ TALKING WITH THE REFEREE WHILE THE MATCH IS IN PROGRESS IS PROHIBITED AND MAY RE
 
 <!-- image -->
 
-| NAGA NORTH AMERICANGRAPPLINGASOCIATION                              | Kids & Teens (Kids Novice Divisions DO NOT ALLOW Submissions   | White Belts   | Blue Belts   | Purple Belts   | Brown & Black Belts   |
+## GI Legal and Illegal Submission Techniques
+| GI Legal and Illegal Submission Techniques                          | Kids & Teens (Kids Novice Divisions DO NOT ALLOW Submissions   | White Belts   | Blue Belts   | Purple Belts   | Brown & Black Belts   |
 |---------------------------------------------------------------------|----------------------------------------------------------------|---------------|--------------|----------------|-----------------------|
 | Straight Foot Locks (Straight Achilles Leg Lock)                    | Kids NOT Allowed Teens Legal                                   | Legal         | Legal        | Legal          | Legal                 |
 | Straight Knee Bars (Straight Leg Lock)                              | NOT Allowed                                                    | NOT Allowed   | NOT Allowed  | NOT Allowed    | Legal                 |
@@ -984,6 +984,10 @@ TALKING WITH THE REFEREE WHILE THE MATCH IS IN PROGRESS IS PROHIBITED AND MAY RE
 | Smothering (Placing hand over mouth & nose)                                                                             | NOT Allowed                                                                       | NOT Allowed   | NOT Allowed   | NOT Allowed   | NOT Allowed   |
 | Jumping Guard (The act of physically jumping off the ground w/both feet to attain a Guard position on his/her opponent) | NOT Allowed Teens Experts-Legal * Note: Only when attacking flying submissions. * | NOT Allowed   | Legal         | Legal         | Legal         |
 
+
+## 9. No GI Division Age Ranges and Time limits
+
+| Division Age Range                                                                                | Time limit |
 | Kids (ages 13 and under) & Teens (ages 14-17) Novice, Beginner, Intermediate & Advanced           | 3 Min   |
 |---------------------------------------------------------------------------------------------------|--------|
 | Kids (ages 13 and under) & Teens (ages 14-17) Expert                                              | 4 Min  |
