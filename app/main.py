@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from .ingest import ingest
 from .chunk import chunk
 from .db import get_all_records
+from .retrieval.bm25 import search_bm25
 
 app = FastAPI(title="RAG Learning Lab")
 
@@ -33,6 +34,17 @@ def query_docs(req: QueryRequest) -> dict:
     # Start here on Day 1 with hybrid retrieval + reranking,
     # then swap in Day 2/3/5 pipelines behind clean interfaces.
     return {"question": req.question, "top_k": req.top_k, "results": []}
+
+
+@app.post("/bm25")
+def query_bm25(req: QueryRequest) -> dict:
+    """Test lexical BM25 retrieval against all text chunks in Chroma."""
+    try:
+        results = search_bm25(req.question, top_k=req.top_k)
+        return {"question": req.question, "results": results}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"{type(e).__name__}: {e}") from e
+
 
 @app.post("/ingest")
 def ingest_docs(req: UploadRequest) -> dict:

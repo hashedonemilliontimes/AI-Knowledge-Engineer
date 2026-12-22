@@ -65,6 +65,22 @@ def get_all_records() -> dict:
     return result
 
 
+def get_bm25_corpus() -> list[dict]:
+    """Fetch chunk text and metadata for lexical search; embeddings are unnecessary."""
+    # Get the collection without attaching the embedding function: BM25 does not
+    # use vectors, and this avoids initializing the local embedding model.
+    collection = get_client().get_collection(name=settings.chroma_collection)
+    result = collection.get(include=["documents", "metadatas"])
+    documents = result.get("documents") or []
+    metadatas = result.get("metadatas") or [{} for _ in documents]
+
+    return [
+        {"id": doc_id, "text": text, "metadata": metadata or {}}
+        for doc_id, text, metadata in zip(result["ids"], documents, metadatas)
+        if text
+    ]
+
+
 def upsert_records(records: list[dict], source: str) -> dict:
     """Sync chunk records for one source document into Chroma.
 
