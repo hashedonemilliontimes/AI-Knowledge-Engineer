@@ -145,3 +145,41 @@ where = {"$and": [
     {"block_type": {"$in": ["prose", "table"]}},
 ]}
 ```
+
+## Run on Linux / Umbrel with Docker
+
+Docker Compose runs Chroma, the FastAPI backend, and the React/Vite frontend without
+installing Python or Node dependencies on the host. Install Docker Engine and the Docker
+Compose plugin on the Linux machine first.
+
+```bash
+git clone https://github.com/hashedonemilliontimes/AI-Knowledge-Engineer.git
+cd AI-Knowledge-Engineer
+cp .env.example .env
+nano .env
+```
+
+Set `ANTHROPIC_API_KEY` in `.env`, then start all services:
+
+```bash
+docker compose up --build -d
+docker compose logs -f
+```
+
+Open `http://<LINUX-MACHINE-IP>:5173` from a browser on your network. The frontend proxies
+API calls internally to FastAPI; FastAPI connects to Chroma over the private Compose network.
+Only the frontend port (`5173`) is published to the host. Chroma data persists in the
+`chroma_data` Docker volume.
+
+On a new install, populate the empty Chroma collection once:
+
+```bash
+curl -X POST http://127.0.0.1:5173/api/chunk \
+  -H 'Content-Type: application/json' \
+  -d '{"file_path":"data/docs/naga-rules.md"}'
+```
+
+The first build and first embedding-model download can take a while, especially on an ARM
+Umbrel device. Follow logs with `docker compose logs -f api`; stop services with
+`docker compose down` (this keeps the Chroma volume). To also delete the stored vectors,
+use `docker compose down -v`.

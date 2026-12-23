@@ -27,3 +27,14 @@ npm run dev
 Open <http://127.0.0.1:5173>.
 
 The Vite proxy sends `/api/*` requests to FastAPI at `http://127.0.0.1:8000`.
+
+## Docker / Umbrel
+
+From the repository root, copy `.env.example` to `.env`, set `ANTHROPIC_API_KEY`, then run:
+
+```bash
+docker compose up --build -d
+```
+
+Open `http://<LINUX-MACHINE-IP>:5173`. See the root README for first-time Chroma indexing,
+logs, and stop commands.

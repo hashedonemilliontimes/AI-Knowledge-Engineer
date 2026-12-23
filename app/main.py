@@ -22,10 +22,9 @@ class UploadRequest(BaseModel):
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
-"""
+
 @app.get("/vector-db")
 def get_vector_db() -> dict:
-    """Return every ID, document, metadata field, and embedding in Chroma."""
     try:
         return get_all_records()
     except Exception as e:
@@ -34,7 +33,6 @@ def get_vector_db() -> dict:
 
 @app.get("/chunks/{chunk_id}")
 def get_chunk(chunk_id: str) -> dict:
-    """Return one stored chunk for an interactive source citation."""
     try:
         chunk = get_chunk_by_id(chunk_id)
         if chunk is None:
@@ -44,7 +42,6 @@ def get_chunk(chunk_id: str) -> dict:
         raise
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"{type(e).__name__}: {e}") from e
-"""
 
 @app.post("/query")
 def query_docs(req: QueryRequest) -> dict:
@@ -59,10 +56,9 @@ def query_docs(req: QueryRequest) -> dict:
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"{type(e).__name__}: {e}") from e
 
-"""
+
 @app.post("/bm25")
 def query_bm25(req: QueryRequest) -> dict:
-    """Test lexical BM25 retrieval against all text chunks in Chroma."""
     try:
         results = search_bm25(req.question, top_k=req.top_k)
         return {"question": req.question, "results": results}
@@ -72,7 +68,6 @@ def query_bm25(req: QueryRequest) -> dict:
 
 @app.post("/vector-search")
 def query_vectors(req: QueryRequest) -> dict:
-    """Test semantic retrieval by embedding the question and querying Chroma."""
     try:
         results = search_vectors(req.question, top_k=req.top_k)
         return {"question": req.question, "results": results}
@@ -82,7 +77,6 @@ def query_vectors(req: QueryRequest) -> dict:
 
 @app.post("/hybrid-search")
 def query_hybrid(req: QueryRequest) -> dict:
-    """Merge BM25 and vector rankings with reciprocal rank fusion."""
     try:
         results = hybrid_search(req.question, top_k=req.top_k)
         return {"question": req.question, "results": results}
@@ -110,7 +104,7 @@ def chunk_docs(req: ChunkRequest = ChunkRequest()) -> dict:
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:  # Chroma unreachable, embedding model failed to load, ...
         raise HTTPException(status_code=502, detail=f"{type(e).__name__}: {e}")
-"""
+
 
 """
 curl -X POST http://127.0.0.1:8000/ingest \

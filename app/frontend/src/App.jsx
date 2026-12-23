@@ -8,23 +8,12 @@ function normalizeChunkId(value) {
 
 function chunkTitle(chunk, fallback = 'NAGA Rulebook Source') {
   const metadata = chunk?.metadata || {}
-
-  if (typeof metadata.heading === 'string' && metadata.heading.trim()) {
-    return metadata.heading.trim()
-  }
-
+  if (typeof metadata.heading === 'string' && metadata.heading.trim()) return metadata.heading.trim()
   if (typeof metadata.section_path === 'string' && metadata.section_path.trim()) {
-    const parts = metadata.section_path
-      .split('>')
-      .map((part) => part.trim())
-      .filter(Boolean)
-    if (parts.length) return parts[parts.length - 1]
+    const pathParts = metadata.section_path.split('>').map((part) => part.trim()).filter(Boolean)
+    if (pathParts.length) return pathParts[pathParts.length - 1]
   }
-
-  if (typeof metadata.section === 'string' && metadata.section.trim()) {
-    return metadata.section.trim()
-  }
-
+  if (typeof metadata.section === 'string' && metadata.section.trim()) return metadata.section.trim()
   return fallback
 }
 
@@ -251,6 +240,19 @@ function SourceModal({ chunkId, chunk, onClose }) {
   )
 }
 
+function AssistantAvatar() {
+  return <img className="avatar assistant-avatar" src="/NAGA-Logo.jpg" alt="NAGA assistant" />
+}
+
+function FileIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+      <path d="M5.5 2.75h5.25l3.75 3.75v10.75H5.5V2.75Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M10.75 2.9v3.85h3.6M7.75 10h4.5M7.75 13h4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function App() {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
@@ -271,6 +273,7 @@ function App() {
       setMessages((current) => [...current, {
         role: 'source',
         chunkId: normalizeChunkId(chunkId),
+        sourceTitle: chunkTitle(knownChunk),
         chunk: knownChunk,
       }])
       return
@@ -283,12 +286,14 @@ function App() {
       setMessages((current) => [...current, {
         role: 'source',
         chunkId: normalizeChunkId(chunkId),
+        sourceTitle: chunkTitle(payload),
         chunk: payload,
       }])
     } catch (requestError) {
       setMessages((current) => [...current, {
         role: 'source',
         chunkId: normalizeChunkId(chunkId),
+        sourceTitle: 'Source unavailable',
         chunk: null,
         fallback: requestError.message || 'Source text not returned for this chunk ID',
       }])
@@ -348,9 +353,13 @@ function App() {
           <div>
             <span className="brand-kicker">NORTH AMERICAN GRAPPLING ASSOCIATION</span>
             <h1>NAGA Rulebook Assistant</h1>
+            <span className="brand-subtitle">Official Competition Rules Assistant</span>
           </div>
         </div>
-        <button className="new-chat-button" type="button" onClick={resetChat} disabled={loading && messages.length === 0}>New Chat</button>
+        <button className="new-chat-button" type="button" onClick={resetChat} disabled={loading && messages.length === 0}>
+          <span className="new-chat-icon" aria-hidden="true">＋</span>
+          <span>New Chat</span>
+        </button>
       </header>
 
       <main className="chat-area">
@@ -361,7 +370,7 @@ function App() {
               <h2>Ask the rulebook</h2>
               <p>Get answers grounded in NAGA rules, with clickable source chunks.</p>
               <div className="suggestions">
-                {['Can I slam out of a triangle?', 'Can I do a heel hook in no gi as an adult intermediate?'].map((suggestion) => (
+                {['Can I slam out of a triangle?', 'Can I do a heel hook in no gi as an adult intermediate?', 'Which kids divisions can do submissions?'].map((suggestion) => (
                   <button key={suggestion} type="button" onClick={() => setInput(suggestion)}>{suggestion}</button>
                 ))}
               </div>
@@ -370,9 +379,11 @@ function App() {
 
           {messages.map((message, index) => (
             <article className={`message-row ${message.role}`} key={index}>
-              <div className="avatar" aria-hidden="true">
-                {message.role === 'user' ? 'YOU' : message.role === 'source' ? 'SOURCE' : 'NAGA'}
-              </div>
+              {message.role === 'assistant' ? <AssistantAvatar /> : (
+                <div className={`avatar ${message.role === 'source' ? 'source-avatar' : 'user-avatar'}`} aria-hidden="true">
+                  {message.role === 'user' ? 'YOU' : <FileIcon />}
+                </div>
+              )}
               <div className="message-bubble">
                 {message.role === 'assistant' ? (
                   <>
@@ -403,7 +414,7 @@ function App() {
                   </>
                 ) : message.role === 'source' ? (
                   <>
-                    <div className="source-bubble-heading">{chunkTitle(message.chunk)}</div>
+                    <div className="source-bubble-heading">SOURCE: {message.sourceTitle || chunkTitle(message.chunk)}</div>
                     {message.chunk ? (
                       <>
                         <MarkdownText text={message.chunk.text || ''} sources={{}} onOpenSource={() => {}} compact />
@@ -421,7 +432,7 @@ function App() {
 
           {loading && (
             <article className="message-row assistant">
-              <div className="avatar" aria-hidden="true">NAGA</div>
+              <AssistantAvatar />
               <div className="typing-indicator" aria-label="Assistant is thinking">
                 <span /><span /><span />
               </div>

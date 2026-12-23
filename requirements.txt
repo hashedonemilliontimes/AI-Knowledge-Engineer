@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+python-dotenv
+chromadb
+sentence-transformers
+rank-bm25
+anthropic
+docling
+pymupdf
+rapidocr_onnxruntime
+opencv-python-headless
+numpy
