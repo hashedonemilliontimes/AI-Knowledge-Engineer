@@ -1,9 +1,10 @@
-FROM node:22-alpine
-
+FROM node:22-alpine AS build
 WORKDIR /workspace
 COPY package*.json ./
 RUN npm ci
 COPY . .
+RUN npm run build
 
-EXPOSE 5173
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+FROM nginx:stable-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /workspace/dist /usr/share/nginx/html
